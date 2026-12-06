@@ -1,0 +1,623 @@
+<title>Авр — мебельная фабрика</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Раскладка: полноэкранные полосы одна под другой, как на сайте; контент в колонке 1152px */
+:root {
+  --ink: #1c1408;
+  --cream: #faf6f0;
+  --sand: #f3ebdf;
+  --white: #ffffff;
+  --amber: #c98a3d;
+  --amber-light: #e8b878;
+  --amber-deep: #9c6a26;
+  --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+  font-size: 16px;
+}
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+.wrap {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 640px) { .wrap { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); } }
+:focus-visible { outline: 2px solid var(--amber-light); outline-offset: 3px; border-radius: 6px; }
+
+/* Демо-полоса */
+.demo-bar {
+  background: var(--amber);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  padding: 8px 16px;
+}
+.demo-bar span { font-weight: 500; opacity: .8; }
+
+/* Шапка */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--ink); }
+header.top {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 50;
+  background: var(--ink);
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+}
+.top .bar { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
+@media (min-width: 640px) { .top .bar { height: 76px; } }
+.brand { display: flex; align-items: center; gap: 8px; color: #fff; }
+.logo { width: 36px; height: 36px; border-radius: 8px; background: var(--amber); color: var(--ink); display: grid; place-items: center; font-weight: 700; font-size: 18px; }
+.brand b { font-size: 20px; letter-spacing: .02em; }
+.brand small { display: none; font-size: 12px; color: rgba(255,255,255,.6); }
+@media (min-width: 640px) { .brand small { display: inline; } }
+nav.main { display: none; gap: 28px; }
+nav.main a { font-size: 14px; font-weight: 500; color: rgba(255,255,255,.8); transition: color .2s; }
+nav.main a:hover, nav.main a.active { color: var(--amber-light); }
+@media (min-width: 768px) { nav.main { display: flex; } }
+.top .right { display: flex; align-items: center; gap: 12px; }
+.btn-phone { display: none; background: var(--amber); color: var(--ink); font-weight: 600; font-size: 14px; padding: 10px 20px; border-radius: 999px; transition: background .2s; }
+.btn-phone:hover { background: var(--amber-light); }
+@media (min-width: 640px) { .btn-phone { display: inline-block; } }
+.burger { width: 40px; height: 40px; border: 0; background: transparent; color: #fff; display: grid; place-items: center; border-radius: 8px; cursor: pointer; }
+@media (min-width: 768px) { .burger { display: none; } }
+.mobile-nav { display: none; border-top: 1px solid rgba(255,255,255,.1); padding: 8px 0 16px; }
+.mobile-nav.open { display: block; }
+.mobile-nav a { display: block; padding: 12px; border-radius: 8px; color: rgba(255,255,255,.85); }
+.mobile-nav a:hover { background: rgba(255,255,255,.05); color: var(--amber-light); }
+.mobile-nav .call { margin-top: 8px; background: var(--amber); color: var(--ink); text-align: center; font-weight: 600; font-size: 14px; border-radius: 999px; padding: 12px; }
+
+/* Hero */
+.hero { position: relative; overflow: hidden; background: var(--ink); color: #fff; }
+.hero-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(28,20,8,.96), rgba(28,20,8,.78) 55%, rgba(28,20,8,.35)); }
+.hero .wrap { position: relative; padding-top: 72px; padding-bottom: 64px; }
+.pill { display: inline-block; border: 1px solid rgba(201,138,61,.4); background: rgba(201,138,61,.1); color: var(--amber-light); font-size: 14px; font-weight: 500; padding: 6px 16px; border-radius: 999px; margin-bottom: 16px; }
+.hero h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.1; font-weight: 700; max-width: 680px; }
+.hero h1 em { display: block; font-style: normal; color: var(--amber-light); }
+.hero .lead { margin-top: 24px; max-width: 560px; font-size: 18px; color: rgba(255,255,255,.75); }
+.cta-row { margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.btn { display: inline-block; border-radius: 999px; padding: 16px 32px; font-weight: 600; font-size: 16px; border: 0; cursor: pointer; font-family: inherit; transition: transform .2s, background .2s, color .2s, border-color .2s; }
+.btn-amber { background: var(--amber); color: var(--ink); box-shadow: 0 10px 24px rgba(201,138,61,.28); }
+.btn-amber:hover { background: var(--amber-light); transform: translateY(-2px); }
+.btn-ghost { border: 1px solid rgba(255,255,255,.25); color: #fff; }
+.btn-ghost:hover { border-color: var(--amber-light); color: var(--amber-light); }
+.link-soft { font-size: 14px; font-weight: 500; color: rgba(255,255,255,.6); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: transparent; transition: color .2s, text-decoration-color .2s; }
+.link-soft:hover { color: var(--amber-light); text-decoration-color: currentColor; }
+.stats { margin-top: 56px; max-width: 560px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; border-top: 1px solid rgba(255,255,255,.15); padding-top: 32px; }
+.stats b { display: block; font-size: 28px; color: var(--amber-light); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stats span { display: block; margin-top: 4px; font-size: 13px; color: rgba(255,255,255,.6); }
+
+/* Секции */
+section { padding-block: 80px; }
+@media (min-width: 640px) { section { padding-block: 112px; } }
+.head { max-width: 672px; margin: 0 auto; text-align: center; }
+.head h2 { font-size: clamp(28px, 4vw, 36px); line-height: 1.2; font-weight: 700; }
+.head p { margin-top: 16px; font-size: 18px; color: rgba(28,20,8,.6); }
+.dark .head p { color: rgba(255,255,255,.6); }
+
+/* Каталог */
+.filters { margin-top: 32px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.chip { border: 1px solid rgba(28,20,8,.15); background: var(--white); color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: all .2s; }
+.chip:hover { border-color: var(--amber); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--amber-light); border-color: var(--ink); }
+.grid-cat { margin-top: 40px; display: grid; gap: 32px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .grid-cat { grid-template-columns: 1fr 1fr; } }
+.card { background: var(--white); border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(28,20,8,.08); transition: transform .3s, box-shadow .3s; cursor: pointer; text-align: left; border: 0; padding: 0; font: inherit; color: inherit; display: block; width: 100%; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(28,20,8,.14); }
+.card[hidden], .grid-cat > [hidden] { display: none; }
+.grid-cat > div { display: flex; }
+.grid-cat .card { height: 100%; }
+.card .pic { height: 256px; overflow: hidden; }
+.card .pic svg { width: 100%; height: 100%; display: block; transition: transform .5s; }
+.card:hover .pic svg { transform: scale(1.05); }
+.card .body { padding: 24px; }
+.card .row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.card h3 { font-size: 20px; font-weight: 600; }
+.price { white-space: nowrap; background: rgba(201,138,61,.15); color: var(--amber-deep); font-size: 14px; font-weight: 600; padding: 4px 12px; border-radius: 999px; }
+.card p { margin-top: 12px; color: rgba(28,20,8,.65); }
+.card .more { margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--amber-deep); }
+.note { margin-top: 40px; text-align: center; color: rgba(28,20,8,.55); }
+
+/* Окно товара */
+.modal { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(28,20,8,.7); backdrop-filter: blur(4px); }
+.modal.open { display: flex; }
+.modal .box { background: var(--white); border-radius: 20px; overflow: hidden; width: 100%; max-width: 720px; max-height: 100%; overflow-y: auto; position: relative; }
+.modal .pic { height: 280px; }
+.modal .pic svg { width: 100%; height: 100%; display: block; }
+.modal .inner { padding: 24px; }
+.modal h3 { font-size: 26px; font-weight: 700; }
+.modal .meta { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.modal p { margin-top: 16px; color: rgba(28,20,8,.7); }
+.modal ul { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.modal li { padding-left: 24px; position: relative; font-size: 15px; }
+.modal li::before { content: ""; position: absolute; left: 0; top: 7px; width: 12px; height: 7px; border-left: 2px solid var(--amber); border-bottom: 2px solid var(--amber); transform: rotate(-45deg); }
+.modal .actions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
+.modal .x { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(28,20,8,.65); color: #fff; font-size: 20px; cursor: pointer; }
+.btn-dark-ghost { border: 1px solid rgba(28,20,8,.2); color: var(--ink); }
+.btn-dark-ghost:hover { border-color: var(--amber); color: var(--amber-deep); }
+
+/* Преимущества */
+.dark { background: var(--ink); color: #fff; }
+.grid-adv { margin-top: 56px; display: grid; gap: 24px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .grid-adv { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1024px) { .grid-adv { grid-template-columns: repeat(3, 1fr); } }
+.adv { height: 100%; border-radius: 16px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); padding: 24px; transition: border-color .3s; }
+.adv:hover { border-color: rgba(201,138,61,.5); }
+.adv .ic { width: 48px; height: 48px; border-radius: 12px; background: rgba(201,138,61,.15); display: grid; place-items: center; }
+.adv h3 { margin-top: 20px; font-size: 18px; font-weight: 600; }
+.adv p { margin-top: 8px; color: rgba(255,255,255,.6); }
+
+/* Процесс */
+.steps { margin: 56px 0 0; padding: 0; list-style: none; display: grid; gap: 24px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .steps { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1024px) { .steps { grid-template-columns: repeat(5, 1fr); } }
+.step { height: 100%; background: var(--white); border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(28,20,8,.08); cursor: default; transition: transform .25s, box-shadow .25s; }
+.step:hover, .step.on { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(28,20,8,.12); }
+.step .n { font-size: 30px; font-weight: 700; color: rgba(201,138,61,.3); transition: color .25s; font-variant-numeric: tabular-nums; }
+.step:hover .n, .step.on .n { color: var(--amber); }
+.step h3 { margin-top: 12px; font-weight: 600; font-size: 16px; }
+.step p { margin-top: 8px; font-size: 14px; color: rgba(28,20,8,.6); }
+.hint { margin-top: 20px; text-align: center; font-size: 13px; color: rgba(28,20,8,.45); }
+
+/* Отзывы */
+.reviews { padding-top: 0; }
+.rating { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.rating b { font-size: 24px; }
+.rating small { font-size: 14px; color: rgba(28,20,8,.55); }
+.stars { display: inline-flex; gap: 2px; color: #e8a33d; }
+.grid-rev { margin-top: 48px; display: grid; gap: 24px; grid-template-columns: 1fr; }
+@media (min-width: 768px) { .grid-rev { grid-template-columns: repeat(3, 1fr); } }
+.rev { margin: 0; height: 100%; background: var(--white); border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(28,20,8,.08); }
+.rev blockquote { margin: 16px 0 0; color: rgba(28,20,8,.7); }
+.rev figcaption { margin-top: 16px; font-size: 14px; font-weight: 600; }
+.rev-link { margin-top: 40px; text-align: center; }
+.rev-link a { font-size: 14px; font-weight: 500; color: var(--amber-deep); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: transparent; transition: all .2s; }
+.rev-link a:hover { color: var(--amber); text-decoration-color: currentColor; }
+
+/* Контакты */
+.contacts { background: var(--white); }
+.cols { margin-top: 56px; display: grid; gap: 40px; grid-template-columns: 1fr; }
+@media (min-width: 1024px) { .cols { grid-template-columns: 1fr 1fr; } }
+.cols > * { min-width: 0; }
+form.lead-form { background: var(--cream); border-radius: 16px; padding: 24px; }
+@media (min-width: 640px) { form.lead-form { padding: 32px; } }
+.field { display: grid; gap: 16px; }
+.field input, .field textarea { width: 100%; border-radius: 12px; border: 1px solid rgba(28,20,8,.15); background: var(--white); padding: 12px 16px; font: inherit; color: var(--ink); outline: none; transition: border-color .2s, box-shadow .2s; resize: vertical; }
+.field input::placeholder, .field textarea::placeholder { color: rgba(28,20,8,.4); }
+.field input:focus, .field textarea:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(201,138,61,.25); }
+.lead-form .btn { width: 100%; margin-top: 24px; }
+.lead-form .fine { margin-top: 12px; text-align: center; font-size: 12px; color: rgba(28,20,8,.45); }
+.sent { display: none; background: var(--cream); border-radius: 16px; padding: 32px; text-align: left; }
+.sent.show { display: block; }
+.sent h3 { font-size: 22px; font-weight: 700; }
+.sent p { margin-top: 12px; color: rgba(28,20,8,.7); }
+.sent pre { margin: 16px 0 0; background: var(--white); border: 1px solid rgba(28,20,8,.1); border-radius: 12px; padding: 16px; font: 14px/1.6 var(--font); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sent .btn { margin-top: 20px; width: auto; }
+.side { display: flex; flex-direction: column; gap: 16px; }
+.tiles { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .tiles { grid-template-columns: 1fr 1fr; } }
+.tile { background: var(--cream); border-radius: 16px; padding: 20px; transition: background .2s; }
+.tile:hover { background: var(--sand); }
+.tile small { display: block; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: rgba(28,20,8,.45); }
+.tile b { display: block; margin-top: 4px; font-weight: 600; overflow-wrap: anywhere; }
+.map { position: relative; min-height: 320px; flex: 1; overflow: hidden; border-radius: 16px; background: var(--sand); }
+.map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map .pin { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -100%); text-align: center; }
+.map .label { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: rgba(255,255,255,.94); border-radius: 12px; padding: 12px 16px; font-size: 14px; }
+.map .label a { color: var(--amber-deep); font-weight: 600; }
+
+/* Подвал */
+footer { background: var(--ink); color: #fff; padding-block: 48px 40px; }
+footer .row { display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
+@media (min-width: 768px) { footer .row { flex-direction: row; justify-content: space-between; text-align: left; } }
+footer .small { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: rgba(255,255,255,.6); }
+footer a:hover { color: var(--amber-light); }
+footer .up { font-size: 14px; color: rgba(255,255,255,.5); }
+footer .copy { margin-top: 32px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 24px; text-align: center; font-size: 12px; color: rgba(255,255,255,.35); }
+
+/* Появление при скролле: контент всегда виден, блок лишь слегка подъезжает */
+.rv { transform: translateY(18px); opacity: .01; transition: transform .7s ease-out, opacity .7s ease-out; }
+.rv.in { transform: none; opacity: 1; }
+.no-js .rv { transform: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .rv { transform: none; opacity: 1; transition: none; } html { scroll-behavior: auto; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+
+<div class="demo-bar">Демо-версия сайта <span>· картинки заменены иллюстрациями, заявка не отправляется</span></div>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <div class="bar">
+      <a href="#top" class="brand"><span class="logo">А</span><b>Авр</b><small>мебельная фабрика</small></a>
+      <nav class="main" aria-label="Основная навигация">
+        <a href="#catalog">Мебель</a>
+        <a href="#advantages">Почему мы</a>
+        <a href="#process">Как работаем</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+      <div class="right">
+        <a class="btn-phone" href="tel:+79871044020">+7 (987) 104-40-20</a>
+        <button class="burger" id="burger" aria-label="Меню" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mnav" aria-label="Мобильная навигация">
+      <a href="#catalog">Мебель</a>
+      <a href="#advantages">Почему мы</a>
+      <a href="#process">Как работаем</a>
+      <a href="#contacts">Контакты</a>
+      <a class="call" href="tel:+79871044020" style="display:block">+7 (987) 104-40-20</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="padding:0">
+    <svg class="hero-art" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="hw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a3d1c"/><stop offset="1" stop-color="#2a1c0b"/></linearGradient>
+        <pattern id="boards" width="60" height="700" patternUnits="userSpaceOnUse"><rect width="60" height="700" fill="none"/><path d="M0 0V700" stroke="#000" stroke-opacity=".18" stroke-width="2"/></pattern>
+      </defs>
+      <rect width="1200" height="700" fill="url(#hw)"/>
+      <rect width="1200" height="700" fill="url(#boards)"/>
+      <g opacity=".9">
+        <rect x="660" y="120" width="190" height="470" fill="#b87c36"/>
+        <rect x="660" y="120" width="190" height="470" fill="none" stroke="#2a1c0b" stroke-width="4"/>
+        <path d="M755 120V590M660 300H850M660 440H850" stroke="#2a1c0b" stroke-width="3"/>
+        <rect x="740" y="340" width="8" height="48" rx="3" fill="#e8b878"/><rect x="762" y="340" width="8" height="48" rx="3" fill="#e8b878"/>
+        <rect x="850" y="190" width="300" height="400" fill="#d2a066"/>
+        <rect x="850" y="190" width="300" height="400" fill="none" stroke="#2a1c0b" stroke-width="4"/>
+        <path d="M850 330H1150M850 470H1150" stroke="#2a1c0b" stroke-width="3"/>
+        <rect x="982" y="250" width="36" height="8" rx="3" fill="#2a1c0b"/><rect x="982" y="395" width="36" height="8" rx="3" fill="#2a1c0b"/><rect x="982" y="525" width="36" height="8" rx="3" fill="#2a1c0b"/>
+        <rect x="540" y="520" width="120" height="70" fill="#8a5a24"/>
+        <path d="M980 60l50-20h80l-40 20z" fill="none"/>
+      </g>
+      <rect y="590" width="1200" height="110" fill="#1c1408" opacity=".55"/>
+    </svg>
+    <div class="hero-shade"></div>
+    <div class="wrap">
+      <p class="pill rv">Мебельная фабрика в Кумертау</p>
+      <h1 class="rv" style="transition-delay:100ms">Мебель на заказ <em>по вашим размерам</em></h1>
+      <p class="lead rv" style="transition-delay:200ms">Кухни, шкафы-купе, гардеробные и спальни от производителя. Бесплатный замер, качественные материалы ЛДСП Lamarty и фурнитура Boyard, гарантия на каждое изделие.</p>
+      <div class="cta-row rv" style="transition-delay:300ms">
+        <a class="btn btn-amber" href="#contacts">Бесплатный замер</a>
+        <a class="btn btn-ghost" href="tel:+79871044020">+7 (987) 104-40-20</a>
+        <a class="link-soft" href="https://wa.me/79871044020" target="_blank" rel="noreferrer">Написать в WhatsApp</a>
+      </div>
+      <div class="stats rv" style="transition-delay:400ms">
+        <div><b>10+</b><span>моделей мебели</span></div>
+        <div><b>4,4</b><span>рейтинг на Яндекс.Картах</span></div>
+        <div><b>0 ₽</b><span>выезд замерщика</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="catalog">
+    <div class="wrap">
+      <div class="head rv">
+        <h2>Что мы изготавливаем</h2>
+        <p>Корпусная мебель любой сложности — от простой тумбы до полной обстановки квартиры.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Фильтр каталога">
+        <button class="chip" aria-pressed="true" data-f="all">Все</button>
+        <button class="chip" aria-pressed="false" data-f="kitchen">Кухни</button>
+        <button class="chip" aria-pressed="false" data-f="wardrobe">Гардеробные</button>
+        <button class="chip" aria-pressed="false" data-f="bedroom">Спальни</button>
+        <button class="chip" aria-pressed="false" data-f="bath">Ванная</button>
+      </div>
+      <div class="grid-cat" id="cat"></div>
+      <p class="note rv">Также делаем: комоды, тумбы, мебель для детской и гостиной, фасады и мебельные щиты — всё по индивидуальным размерам.</p>
+    </div>
+  </section>
+
+  <section id="advantages" class="dark">
+    <div class="wrap">
+      <div class="head rv">
+        <h2>Почему выбирают «Авр»</h2>
+        <p>Работаем напрямую с производством — поэтому держим честные цены и отвечаем за качество.</p>
+      </div>
+      <div class="grid-adv" id="adv"></div>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="wrap">
+      <div class="head rv">
+        <h2>Как мы работаем</h2>
+        <p>От первого звонка до готовой мебели — пять простых шагов.</p>
+      </div>
+      <ol class="steps" id="steps"></ol>
+    </div>
+  </section>
+
+  <section class="reviews">
+    <div class="wrap">
+      <div class="head rv">
+        <h2>Отзывы клиентов</h2>
+        <div class="rating"><b>4,4</b><span class="stars" data-stars></span><small>на Яндекс.Картах</small></div>
+      </div>
+      <div class="grid-rev" id="revs"></div>
+      <div class="rev-link rv"><a href="https://yandex.ru/maps/org/avr/180814848821" target="_blank" rel="noreferrer">Читать все отзывы на Яндекс.Картах</a></div>
+    </div>
+  </section>
+
+  <section id="contacts" class="contacts">
+    <div class="wrap">
+      <div class="head rv">
+        <h2>Оставьте заявку на бесплатный замер</h2>
+        <p>Позвоните, напишите или заполните форму — обсудим вашу задачу и рассчитаем стоимость.</p>
+      </div>
+      <div class="cols">
+        <div class="rv">
+          <form class="lead-form" id="form">
+            <div class="field">
+              <label class="sr" for="f-name">Ваше имя</label>
+              <input id="f-name" required placeholder="Ваше имя" autocomplete="name">
+              <label class="sr" for="f-phone">Телефон</label>
+              <input id="f-phone" required type="tel" placeholder="Телефон" autocomplete="tel">
+              <label class="sr" for="f-msg">Сообщение</label>
+              <textarea id="f-msg" rows="4" placeholder="Какая мебель вам нужна? (например, кухня 3×2 м)"></textarea>
+            </div>
+            <button class="btn btn-amber" type="submit">Отправить заявку</button>
+            <p class="fine">На рабочем сайте заявка откроется в WhatsApp. В демо она никуда не уходит.</p>
+          </form>
+          <div class="sent" id="sent" role="status">
+            <h3>Заявка готова</h3>
+            <p>Так выглядит сообщение, которое получит фабрика:</p>
+            <pre id="sent-text"></pre>
+            <button class="btn btn-amber" type="button" id="again">Заполнить ещё раз</button>
+          </div>
+        </div>
+        <div class="side rv" style="transition-delay:120ms">
+          <div class="tiles">
+            <a class="tile" href="tel:+79871044020"><small>Телефон</small><b>+7 (987) 104-40-20</b></a>
+            <a class="tile" href="https://yandex.ru/maps/org/avr/180814848821" target="_blank" rel="noreferrer"><small>Адрес</small><b>г. Кумертау, ул. Ломоносова, 20А</b></a>
+          </div>
+          <div class="map" aria-label="Схема расположения">
+            <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="600" height="400" fill="#efe5d4"/>
+              <g fill="#e3d6bf"><rect x="20" y="20" width="150" height="90"/><rect x="200" y="20" width="110" height="90"/><rect x="340" y="20" width="240" height="90"/><rect x="20" y="140" width="110" height="110"/><rect x="420" y="140" width="160" height="110"/><rect x="20" y="280" width="200" height="100"/><rect x="250" y="280" width="120" height="100"/><rect x="400" y="280" width="180" height="100"/></g>
+              <g fill="#c9d8b0" opacity=".8"><rect x="160" y="140" width="100" height="110"/></g>
+              <path d="M0 125H600M185 0V400M325 0V400M0 265H600M395 0V400" stroke="#fff" stroke-width="12"/>
+              <path d="M0 125H600" stroke="#f7d9a6" stroke-width="3" stroke-dasharray="10 10"/>
+            </svg>
+            <div class="pin">
+              <svg width="44" height="56" viewBox="0 0 44 56" aria-hidden="true"><path d="M22 54S4 36 4 21a18 18 0 0 1 36 0c0 15-18 33-18 33Z" fill="#c98a3d" stroke="#1c1408" stroke-width="3"/><circle cx="22" cy="21" r="7" fill="#1c1408"/></svg>
+            </div>
+            <div class="label"><span><b>Авр</b> · ул. Ломоносова, 20А</span><a href="https://yandex.ru/maps/org/avr/180814848821" target="_blank" rel="noreferrer">Открыть в Яндекс.Картах →</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div class="brand"><span class="logo">А</span><b>Авр</b><small style="display:inline;color:rgba(255,255,255,.5)">мебель на заказ, Кумертау</small></div>
+      <div class="small">
+        <a href="tel:+79871044020">+7 (987) 104-40-20</a>
+        <a href="https://yandex.ru/maps/org/avr/180814848821" target="_blank" rel="noreferrer">г. Кумертау, ул. Ломоносова, 20А</a>
+      </div>
+      <a class="up" href="#top">Наверх ↑</a>
+    </div>
+    <div class="copy">© <span id="yr">2026</span> Мебельная фабрика «Авр». Работаем по предварительной записи.</div>
+  </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="box">
+    <button class="x" id="m-close" aria-label="Закрыть">×</button>
+    <div class="pic" id="m-pic"></div>
+    <div class="inner">
+      <h3 id="m-title"></h3>
+      <div class="meta"><span class="price" id="m-price"></span></div>
+      <p id="m-desc"></p>
+      <ul id="m-list"></ul>
+      <div class="actions">
+        <a class="btn btn-amber" href="#contacts" id="m-cta">Заказать замер</a>
+        <button class="btn btn-dark-ghost" type="button" id="m-close2">Закрыть</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+
+  // Иллюстрации мебели вместо фотографий
+  var W = '#faf6f0', INK = '#1c1408';
+  function frame(bg, inner) {
+    return '<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true"><rect width="600" height="400" fill="' + bg + '"/>' + inner + '</svg>';
+  }
+  var ART = {
+    kitchen: frame('#e8dcc8',
+      '<rect y="300" width="600" height="100" fill="#c9b793"/>' +
+      '<rect x="0" y="60" width="600" height="150" fill="#f0e6d3"/>' +
+      '<g stroke="#d9c9ac" stroke-width="2"><path d="M0 100H600M0 140H600M0 180H600"/></g>' +
+      '<rect x="60" y="40" width="200" height="110" rx="3" fill="#8a5a24"/><rect x="270" y="40" width="200" height="110" rx="3" fill="#8a5a24"/>' +
+      '<path d="M160 40V150M370 40V150" stroke="#5a3a14" stroke-width="3"/>' +
+      '<rect x="150" y="120" width="6" height="20" rx="2" fill="#e8b878"/><rect x="164" y="120" width="6" height="20" rx="2" fill="#e8b878"/><rect x="360" y="120" width="6" height="20" rx="2" fill="#e8b878"/><rect x="374" y="120" width="6" height="20" rx="2" fill="#e8b878"/>' +
+      '<rect x="40" y="215" width="440" height="22" fill="#2a1c0b"/>' +
+      '<rect x="60" y="237" width="420" height="130" fill="#b87c36"/>' +
+      '<path d="M200 237V367M340 237V367" stroke="#5a3a14" stroke-width="3"/>' +
+      '<rect x="130" y="255" width="40" height="6" rx="3" fill="#2a1c0b"/><rect x="270" y="255" width="40" height="6" rx="3" fill="#2a1c0b"/><rect x="410" y="255" width="40" height="6" rx="3" fill="#2a1c0b"/>' +
+      '<rect x="480" y="150" width="90" height="217" fill="#a06b2a"/><path d="M480 258H570" stroke="#5a3a14" stroke-width="3"/>' +
+      '<rect x="535" y="195" width="6" height="44" rx="3" fill="#e8b878"/>' +
+      '<rect x="90" y="196" width="60" height="19" rx="2" fill="#fff"/><circle cx="330" cy="205" r="9" fill="#c98a3d"/>'),
+    wardrobe: frame('#e4d7c0',
+      '<rect y="330" width="600" height="70" fill="#c9b793"/>' +
+      '<rect x="60" y="40" width="480" height="300" fill="#6b4a22"/>' +
+      '<rect x="72" y="52" width="140" height="276" fill="#f0e6d3"/><rect x="224" y="52" width="140" height="276" fill="#f0e6d3"/><rect x="376" y="52" width="152" height="276" fill="#f0e6d3"/>' +
+      '<path d="M72 120H212M72 190H212M72 260H212" stroke="#c98a3d" stroke-width="5" stroke-linecap="round"/>' +
+      '<g fill="#8a5a24"><rect x="82" y="124" width="56" height="64" rx="2"/><rect x="146" y="124" width="56" height="64" rx="2" fill="#b87c36"/><rect x="82" y="194" width="120" height="64" rx="2" fill="#a06b2a"/><rect x="82" y="264" width="56" height="60" rx="2" fill="#b87c36"/><rect x="146" y="264" width="56" height="60" rx="2"/></g>' +
+      '<path d="M234 76H354" stroke="#2a1c0b" stroke-width="5" stroke-linecap="round"/>' +
+      '<g fill="#d9c9ac"><path d="M240 80l20 0 -8 50h-14z"/><path d="M270 80h22l-6 70h-18z" fill="#c98a3d"/><path d="M304 80h20l-4 90h-18z" fill="#8a5a24"/><path d="M334 80h18l-3 60h-14z" fill="#e8b878"/></g>' +
+      '<path d="M388 72H516" stroke="#2a1c0b" stroke-width="5" stroke-linecap="round"/>' +
+      '<rect x="392" y="76" width="22" height="120" fill="#8a5a24"/><rect x="420" y="76" width="22" height="150" fill="#c98a3d"/><rect x="448" y="76" width="22" height="100" fill="#b87c36"/><rect x="476" y="76" width="22" height="135" fill="#a06b2a"/>' +
+      '<rect x="388" y="270" width="128" height="52" rx="2" fill="#b87c36"/><path d="M388 296H516" stroke="#6b4a22" stroke-width="3"/>'),
+    bedroom: frame('#e9dfcf',
+      '<rect y="310" width="600" height="90" fill="#c9b793"/>' +
+      '<rect x="120" y="70" width="300" height="130" rx="6" fill="#8a5a24"/>' +
+      '<rect x="100" y="190" width="340" height="110" rx="6" fill="#faf6f0"/>' +
+      '<rect x="100" y="250" width="340" height="60" fill="#b87c36"/>' +
+      '<rect x="130" y="200" width="110" height="46" rx="14" fill="#fff"/><rect x="250" y="200" width="110" height="46" rx="14" fill="#fff"/>' +
+      '<rect x="100" y="235" width="340" height="30" fill="#c98a3d" opacity=".85"/>' +
+      '<rect x="92" y="300" width="14" height="30" fill="#5a3a14"/><rect x="434" y="300" width="14" height="30" fill="#5a3a14"/>' +
+      '<rect x="458" y="230" width="60" height="80" fill="#a06b2a"/><path d="M458 270H518" stroke="#5a3a14" stroke-width="3"/><rect x="480" y="248" width="16" height="5" rx="2" fill="#e8b878"/><rect x="480" y="288" width="16" height="5" rx="2" fill="#e8b878"/>' +
+      '<rect x="476" y="204" width="24" height="26" rx="4" fill="#e8b878"/><path d="M488 204V190" stroke="#2a1c0b" stroke-width="3"/>' +
+      '<rect x="530" y="60" width="50" height="270" fill="#6b4a22"/>'),
+    bath: frame('#dde3dc',
+      '<rect y="320" width="600" height="80" fill="#c3cbc0"/>' +
+      '<g stroke="#cfd7cd" stroke-width="2"><path d="M0 80H600M0 160H600M0 240H600M100 0V320M200 0V320M300 0V320M400 0V320M500 0V320"/></g>' +
+      '<rect x="190" y="50" width="220" height="150" rx="6" fill="#f4f0e8" stroke="#8a5a24" stroke-width="8"/>' +
+      '<circle cx="300" cy="125" r="46" fill="#dfe8ea"/>' +
+      '<rect x="120" y="215" width="360" height="30" rx="4" fill="#faf6f0"/>' +
+      '<ellipse cx="300" cy="215" rx="70" ry="10" fill="#fff"/><rect x="294" y="190" width="12" height="25" fill="#c98a3d"/><path d="M300 190q0-14 -22-14" fill="none" stroke="#c98a3d" stroke-width="6" stroke-linecap="round"/>' +
+      '<rect x="130" y="245" width="340" height="75" fill="#b87c36"/><path d="M300 245V320" stroke="#5a3a14" stroke-width="3"/>' +
+      '<rect x="270" y="270" width="20" height="5" rx="2" fill="#e8b878"/><rect x="310" y="270" width="20" height="5" rx="2" fill="#e8b878"/>' +
+      '<rect x="500" y="80" width="64" height="240" fill="#a06b2a"/><path d="M500 160H564M500 240H564" stroke="#5a3a14" stroke-width="3"/>')
+  };
+
+  var PRODUCTS = [
+    { id: 'kitchen', title: 'Кухни', price: 'от 50 000 ₽', desc: 'Угловые и прямые кухни по индивидуальным размерам. Столешницы, фартуки, точная подгонка под ваше помещение.',
+      list: ['Угловые и прямые планировки', 'Столешницы и фартуки', 'Подгонка под помещение по замеру'] },
+    { id: 'wardrobe', title: 'Гардеробные', price: 'от 35 000 ₽', desc: 'Гардеробные системы под ваши размеры: корпус и фасады из ЛДСП Lamarty, надёжная фурнитура Boyard.',
+      list: ['Корпус и фасады из ЛДСП Lamarty', 'Фурнитура Boyard', 'Система хранения под ваши размеры'] },
+    { id: 'bedroom', title: 'Шкафы и спальни', price: 'по расчёту', desc: 'Шкафы-купе, комоды, кровати и мебель для спальни, гостиной и детской — в едином стиле и цвете.',
+      list: ['Шкафы-купе, комоды, кровати', 'Спальня, гостиная, детская', 'Единый стиль и цвет'] },
+    { id: 'bath', title: 'Мебель для ванной и тумбы', price: 'по расчёту', desc: 'Влагостойкие тумбы, полки и фасады, а также мебельные щиты и фасады от производителя.',
+      list: ['Влагостойкие тумбы и полки', 'Мебельные щиты', 'Фасады от производителя'] }
+  ];
+  var ADV = [
+    ['От производителя', 'Собственное производство — без посредников и наценок салонов.', 'M12 3 3 8l9 5 9-5-9-5Zm-6 8.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5'],
+    ['Бесплатный замер', 'Замерщик приедет бесплатно и поможет определиться с проектом.', 'M12 21s-7-4.6-7-11a7 7 0 0 1 14 0c0 6.4-7 11-7 11Zm0-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z'],
+    ['Качественные материалы', 'ЛДСП Lamarty и фурнитура Boyard — проверенные поставщики.', 'M20 7 9 18l-5-5'],
+    ['Индивидуальные размеры', 'Каждое изделие делаем точно под ваше помещение и задачи.', 'M3 12h4l2 7 4-14 2 7h6'],
+    ['Скидки и акции', 'Регулярные акции и скидки — уточняйте при заявке.', 'M19 5 5 19M6.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm11 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z'],
+    ['Оплата картой', 'Удобные способы оплаты, работаем по предварительной записи.', 'M2 8.5 12 3l10 5.5L12 19 2 8.5Zm10 10.5V9m0 0L5.5 5.5M12 9l6.5-3.5']
+  ];
+  var STEPS = [
+    ['01', 'Заявка', 'Позвоните или напишите нам — обсудим задачу и пожелания.'],
+    ['02', 'Замер', 'Бесплатный замер на объекте, подбор материалов и фурнитуры.'],
+    ['03', 'Проект', 'Дизайн-проект и точный расчёт стоимости до начала работ.'],
+    ['04', 'Производство', 'Изготавливаем мебель на собственном производстве.'],
+    ['05', 'Установка', 'Доставка, сборка и установка — мебель готова к использованию.']
+  ];
+  var REVIEWS = [
+    ['Елизавета Л.', 'Заказывали кухню по своим размерам — всё сделали аккуратно, замер приехал делать быстро. Кухня стоит отлично, спасибо!'],
+    ['Клиент с Яндекс.Карт', 'Хорошее соотношение цены и качества. Фасады ровные, фурнитура не заедает, установили в срок.'],
+    ['Клиент с Яндекс.Карт', 'Делали гардеробную. Приятные в общении, помогли с выбором материалов, результатом довольны.']
+  ];
+  var STAR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.6 7 .7-5.3 4.8 1.5 7L12 17.4 5.8 21l1.5-7L2 9.3l7-.7L12 2Z"/></svg>';
+  function stars() { return new Array(6).join(STAR); }
+  function $(id) { return document.getElementById(id); }
+
+  // Каталог
+  var cat = $('cat');
+  cat.innerHTML = PRODUCTS.map(function (p, i) {
+    return '<div class="rv" data-id="' + p.id + '" style="transition-delay:' + ((i % 2) * 120) + 'ms">' +
+      '<button class="card" type="button" data-open="' + p.id + '">' +
+      '<div class="pic">' + ART[p.id] + '</div>' +
+      '<div class="body"><div class="row"><h3>' + p.title + '</h3><span class="price">' + p.price + '</span></div>' +
+      '<p>' + p.desc + '</p><div class="more">Подробнее →</div></div></button></div>';
+  }).join('');
+
+  document.querySelectorAll('.chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      var f = c.getAttribute('data-f');
+      document.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+      cat.querySelectorAll('[data-id]').forEach(function (el) {
+        el.hidden = !(f === 'all' || el.getAttribute('data-id') === f);
+      });
+    });
+  });
+
+  // Окно товара
+  var modal = $('modal'), lastFocus = null;
+  function openModal(id) {
+    var p = PRODUCTS.filter(function (x) { return x.id === id; })[0];
+    $('m-pic').innerHTML = ART[id];
+    $('m-title').textContent = p.title;
+    $('m-price').textContent = p.price;
+    $('m-desc').textContent = p.desc;
+    $('m-list').innerHTML = p.list.map(function (t) { return '<li>' + t + '</li>'; }).join('');
+    lastFocus = document.activeElement;
+    modal.classList.add('open');
+    $('m-close').focus();
+  }
+  function closeModal() { modal.classList.remove('open'); if (lastFocus) lastFocus.focus(); }
+  cat.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-open]');
+    if (b) openModal(b.getAttribute('data-open'));
+  });
+  ['m-close', 'm-close2', 'm-cta'].forEach(function (id) { $(id).addEventListener('click', closeModal); });
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+
+  // Преимущества, шаги, отзывы
+  $('adv').innerHTML = ADV.map(function (a, i) {
+    return '<div class="rv" style="transition-delay:' + ((i % 3) * 100) + 'ms"><div class="adv"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8b878" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + a[2] + '"/></svg></div><h3>' + a[0] + '</h3><p>' + a[1] + '</p></div></div>';
+  }).join('');
+  $('steps').innerHTML = STEPS.map(function (s, i) {
+    return '<li class="rv" style="transition-delay:' + (i * 80) + 'ms"><div class="step" tabindex="0"><span class="n">' + s[0] + '</span><h3>' + s[1] + '</h3><p>' + s[2] + '</p></div></li>';
+  }).join('');
+  $('revs').innerHTML = REVIEWS.map(function (r, i) {
+    return '<div class="rv" style="transition-delay:' + (i * 100) + 'ms"><figure class="rev"><span class="stars">' + stars() + '</span><blockquote>«' + r[1] + '»</blockquote><figcaption>' + r[0] + '</figcaption></figure></div>';
+  }).join('');
+  document.querySelectorAll('[data-stars]').forEach(function (n) { n.innerHTML = stars(); });
+  $('yr').textContent = new Date().getFullYear();
+
+  // Мобильное меню
+  var burger = $('burger'), mnav = $('mnav');
+  burger.addEventListener('click', function () {
+    var open = mnav.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  mnav.addEventListener('click', function (e) { if (e.target.tagName === 'A') { mnav.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); } });
+
+  // Подсветка пункта меню по скроллу
+  var links = document.querySelectorAll('nav.main a');
+  var secs = ['catalog', 'advantages', 'process', 'contacts'].map($);
+  function spy() {
+    var y = window.scrollY + 140, cur = -1;
+    secs.forEach(function (s, i) { if (s && s.offsetTop <= y) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === cur); });
+  }
+  window.addEventListener('scroll', spy, { passive: true }); spy();
+
+  // Появление блоков
+  var els = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
+    }, { threshold: 0.08 });
+    els.forEach(function (e) { io.observe(e); });
+    setTimeout(function () { els.forEach(function (e) { var r = e.getBoundingClientRect(); if (r.top < innerHeight) e.classList.add('in'); }); }, 50);
+  } else { els.forEach(function (e) { e.classList.add('in'); }); }
+
+  // Форма: в демо показываем итоговое сообщение
+  var form = $('form'), sent = $('sent');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = $('f-msg').value.trim();
+    $('sent-text').textContent = 'Здравствуйте! Заявка с сайта.\nИмя: ' + $('f-name').value + '\nТелефон: ' + $('f-phone').value + (msg ? '\nСообщение: ' + msg : '');
+    form.style.display = 'none'; sent.classList.add('show');
+  });
+  $('again').addEventListener('click', function () { sent.classList.remove('show'); form.style.display = ''; form.reset(); $('f-name').focus(); });
+})();
+</script>
